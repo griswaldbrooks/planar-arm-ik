@@ -11,7 +11,12 @@ full modern Python robotics stack:
   ([`arm_kinematics.kinematics_torch`](src/arm_kinematics/kinematics_torch.py)),
   verified against the NumPy implementation and against autograd.
 - **ROS 2 (Jazzy)** — an `rclpy` node publishing `sensor_msgs/JointState`
-  ([`arm_kinematics.ros.joint_state_node`](src/arm_kinematics/ros/joint_state_node.py)).
+  ([`arm_kinematics.ros.joint_state_node`](src/arm_kinematics/ros/joint_state_node.py)),
+  plus an IK solver node that turns `geometry_msgs/PoseStamped` targets into
+  joint solutions ([`arm_kinematics.ros.ik_node`](src/arm_kinematics/ros/ik_node.py)).
+- **Inverse kinematics** — gradient-descent IK with random restarts, batched
+  through the differentiable PyTorch forward kinematics
+  ([`arm_kinematics.ik`](src/arm_kinematics/ik.py)).
 - **[pixi](https://pixi.sh)** — one command gets you Python, PyTorch, *and a full
   ROS 2 Jazzy runtime* (via [RoboStack](https://robostack.github.io/)) with no
   system ROS install.
@@ -48,15 +53,28 @@ pixi run python -m arm_kinematics.ros.joint_state_node
 pixi run ros2 topic echo /joint_states
 ```
 
+Run the IK solver node:
+
+```bash
+pixi run python -m arm_kinematics.ros.ik_node
+# in another terminal:
+pixi run ros2 topic pub /target_pose geometry_msgs/msg/PoseStamped \
+  "{pose: {position: {x: 0.5, y: 0.2}}}"
+pixi run ros2 topic echo /ik_solution
+```
+
 ## Layout
 
 ```
 urdf/planar_arm.urdf          robot description (3R planar chain + fixed tool)
+urdf/planar_arm_4dof.urdf     redundant 4R planar chain + fixed tool
 src/arm_kinematics/
   urdf.py                     minimal URDF parser -> PlanarArm
   kinematics_np.py            analytic FK + Jacobian (NumPy)
   kinematics_torch.py         differentiable FK (PyTorch, batched)
+  ik.py                       gradient-descent IK, batched over random restarts
   ros/joint_state_node.py     JointState publisher node (rclpy)
+  ros/ik_node.py              IK solver node: PoseStamped -> JointState (rclpy)
 tests/                        pytest suite (also runs in CI via setup-pixi)
 docs/                         exercise docs — see below
 ```
