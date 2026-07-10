@@ -1,0 +1,25 @@
+[workspace]
+name = "planar-arm-ik"
+version = "0.1.0"
+description = "A small differentiable-kinematics library for a planar robot arm (NumPy + PyTorch + ROS 2)"
+authors = ["Griswald Brooks <griswald.brooks@gmail.com>"]
+channels = ["https://prefix.dev/robostack-jazzy", "conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=1.26"
+pytorch-cpu = ">=2.1"
+ros-jazzy-rclpy = "*"
+ros-jazzy-std-msgs = "*"
+ros-jazzy-geometry-msgs = "*"
+ros-jazzy-sensor-msgs = "*"
+pytest = ">=8"
+ruff = "*"
+
+[pypi-dependencies]
+arm-kinematics = { path = ".", editable = true }
+
+[tasks]
+test = "pytest -v"
+lint = "ruff check src tests"
